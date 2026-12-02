@@ -355,3 +355,115 @@
     }, { threshold: 0.4 }).observe(video);
   });
 })();
+
+(function () {
+  var GA_ID = "G-T9S1RJVDE4";
+
+  function track(eventName, params) {
+    if (window["ga-disable-" + GA_ID]) return;
+    if (typeof window.gtag !== "function") return;
+    window.gtag("event", eventName, params || {});
+  }
+
+  function currentBuildSlug() {
+    var match = location.pathname.match(/^\/builds\/([^/]+)\/?$/);
+    return match ? match[1] : "";
+  }
+
+  function linkLocation(el) {
+    if (el.closest(".profile")) return "profile_sidebar";
+    if (el.closest(".build-contact")) return "build_contact";
+    if (el.closest("footer")) return "footer";
+    if (el.closest(".topbar")) return "topbar";
+    return "page_body";
+  }
+
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+
+    var videoBtn = target.closest("button.shot-open[data-kind='video']");
+    if (videoBtn) {
+      var src = videoBtn.getAttribute("data-src") || "";
+      track("demo_video_play", {
+        build_slug: currentBuildSlug(),
+        media_src: src.split("/").pop() || src,
+        media_caption: (videoBtn.getAttribute("data-caption") || "").slice(0, 100)
+      });
+      return;
+    }
+
+    var shotLink = target.closest("a.shot-link");
+    if (shotLink) {
+      var hrefImg = shotLink.getAttribute("href") || "";
+      track("build_media_open", {
+        build_slug: currentBuildSlug(),
+        media_kind: "image",
+        media_src: hrefImg.split("/").pop() || hrefImg
+      });
+      return;
+    }
+
+    var link = target.closest("a[href]");
+    if (!link) return;
+    var href = link.getAttribute("href") || "";
+
+    if (/resume.*\.pdf$/i.test(href) || (link.hasAttribute("download") && /\.pdf$/i.test(href))) {
+      track("resume_download", {
+        link_location: linkLocation(link),
+        file_name: href.split("/").pop() || "Eric-Lyman-Resume.pdf"
+      });
+      return;
+    }
+
+    if (href.indexOf("mailto:") === 0) {
+      track("contact_click", {
+        contact_channel: "email",
+        link_location: linkLocation(link)
+      });
+      return;
+    }
+
+    if (href.indexOf("tel:") === 0) {
+      track("contact_click", {
+        contact_channel: "phone",
+        link_location: linkLocation(link)
+      });
+      return;
+    }
+
+    if (/linkedin\.com\/in\//i.test(href)) {
+      track("contact_click", {
+        contact_channel: "linkedin",
+        link_location: linkLocation(link)
+      });
+      return;
+    }
+
+    if (/https?:\/\/(www\.)?(x|twitter)\.com\//i.test(href)) {
+      track("contact_click", {
+        contact_channel: "x",
+        link_location: linkLocation(link)
+      });
+      return;
+    }
+
+    if (/substack\.com/i.test(href)) {
+      track("contact_click", {
+        contact_channel: "substack",
+        link_location: linkLocation(link)
+      });
+      return;
+    }
+
+    if (link.classList.contains("build-card-link") || link.classList.contains("build-card")) {
+      var m = href.match(/\/builds\/([^/]+)\/?$/);
+      if (m) {
+        track("build_card_click", {
+          build_slug: m[1],
+          from_page: location.pathname
+        });
+      }
+    }
+  });
+})();

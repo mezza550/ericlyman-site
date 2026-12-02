@@ -321,6 +321,30 @@ const headLinks = `  <link rel="icon" type="image/png" sizes="64x64" href="/favi
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">`;
 
+const GA_MEASUREMENT_ID = "G-T9S1RJVDE4";
+const analyticsHead = `  <script>
+    (function () {
+      var id = "${GA_MEASUREMENT_ID}";
+      var key = "ga_opt_out";
+      try {
+        var params = new URLSearchParams(location.search);
+        if (params.get("analytics") === "off") localStorage.setItem(key, "1");
+        else if (params.get("analytics") === "on") localStorage.removeItem(key);
+        if (localStorage.getItem(key) === "1") window["ga-disable-" + id] = true;
+      } catch (e) {}
+      if (location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+        window["ga-disable-" + id] = true;
+      }
+    })();
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "${GA_MEASUREMENT_ID}");
+  </script>`;
+
 function pageHead({ title, description, path, css, image, type }) {
   const url = `${SITE}${path}`;
   const imageUrl = image.startsWith("http") ? image : `${SITE}${image}`;
@@ -346,6 +370,7 @@ function pageHead({ title, description, path, css, image, type }) {
   <meta name="theme-color" content="#faf9f7">
 ${headLinks}
   <link rel="stylesheet" href="${css}">
+${analyticsHead}
 </head>`;
 }
 
